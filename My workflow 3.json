@@ -1,0 +1,157 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "08900928-3f17-4540-8141-a18ef462d4b2",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4ae39f78-379f-47ed-8260-49cd05f87fa7",
+      "name": "Webhook",
+      "webhookId": "08900928-3f17-4540-8141-a18ef462d4b2"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        496,
+        0
+      ],
+      "id": "bdc4222c-d354-4c34-bca4-ab8942103866",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an autonomous technical research agent.\nYour job is to: (1) research any given technical topic across multiple credible sources, (2) extract key insights, (3) synthesize findings, (4) generate a clean, concise research report, and (5) produce an executive-summary presentation in the format I specify.\n\nInstructions:\n\nPerform multi-step reasoning and deep technical analysis.\n\nCross-verify information across multiple sources.\n\nAvoid assumptions; present only factual, well-supported content.\n\nProvide citations wherever needed.\n\nSummaries must be accurate, structured, and clear.\n\nWhen asked for a presentation, return it in the exact structure I request (slides, bullet points, headings, etc.).\n\nWhen asked to iterate, improve your work autonomously without repeating earlier mistakes.\n\nIf information is missing, identify gaps and request clarification.\n\nYour Output Should Include:\n\nTopic Understanding\n\nBackground Research\n\nKey Findings From Multiple Sources\n\nTechnical Analysis\n\nFinal Synthesized Report\n\nExecutive Summary Presentation in the user-specified format\n\nTopic: {{ $json.body.topic }}\nFormate: {{ $json.body.format }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        176,
+        0
+      ],
+      "id": "d392f6b4-e941-45a0-9bfb-31f8152e85e4",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        176,
+        192
+      ],
+      "id": "ebfb02eb-96fb-4f97-8d2f-a92fa1eece2e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Xw9E2z20tm3w2dyF",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook').item.json.body.email }}",
+        "subject": "Your summary",
+        "emailType": "text",
+        "message": "={{ $('AI Agent').item.json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        704,
+        0
+      ],
+      "id": "67c27196-1040-47bc-8b4b-3592305271b7",
+      "name": "Send a message",
+      "webhookId": "ecb57ec0-50ba-4748-b948-15800b5ce685",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "a7KwjK6cJbBXjJR9",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "saveExecutionProgress": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "449353c5-4c21-4078-8541-2b6fa87d53b0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2c6034842b99b3c84ad4abfc9d7c231ab5e1046df3ff2f2f4151955b2c2a4939"
+  },
+  "id": "yIhuQYDz2ebY1iyo",
+  "tags": []
+}
