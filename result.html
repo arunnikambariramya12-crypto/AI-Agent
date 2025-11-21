@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Summary Result</title>
+    <link rel="stylesheet" href="result.css">
+</head>
+<body>
+
+    <div class="result-container">
+        <div class="result-card">
+
+            <h1>AI Research Summary</h1>
+            <h3 id="topic"></h3>
+            <p class="email-status">✅ Summary successfully sent to your email</p>
+
+            <div class="success-box">
+                <div class="success-icon">✅</div>
+                <h2>Analysis Complete</h2>
+                <p>Your AI-generated research summary has been delivered to your email successfully.</p>
+                <p class="hint">You can submit another topic or check your mailbox.</p>
+            </div>
+
+
+            <a href="research.html" class="btn">Submit Another Topic</a>
+
+        </div>
+    </div>
+
+    <script>
+        const summary = localStorage.getItem("summary");
+        const topic = localStorage.getItem("topic");
+
+        document.getElementById("topic").innerText = "Topic: " + topic;
+        document.getElementById("summary-text").innerText = summary || "No summary received.";
+    </script>
+
+</body>
+</html>
